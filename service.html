@@ -1014,7 +1014,8 @@ html[data-theme="dark"] .shadow-lg,html[data-theme="dark"] .shadow-xl,html[data-
                     if (isEdit) { url = WH.visitUpdate; payload.visitId = String(editingVisit.visitId); }
                     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
                 })
-                .then(function (r) { if (r.status === 401) { BTSession.clear(); location.reload(); throw 'auth'; } return r.json(); })
+                // never bounce to login from here — show the outcome in the popup instead
+                .then(function (r) { return r.json().catch(function () { return {}; }); })
                 .then(function (d) {
                     if (Array.isArray(d)) d = d[0] || {};
                     if (d && d.ok !== false) {
