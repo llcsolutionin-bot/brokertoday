@@ -941,6 +941,7 @@
                     <input placeholder="0.85" value="${t.price != null ? t.price : ''}" inputmode="decimal" aria-label="प्रति संदेश मूल्य (₹)" class="tpl-price w-full px-2 py-1.5 text-sm focus:outline-none">
                 </div>
                 <button onclick="this.parentElement.remove()" aria-label="टेम्पलेट हटाएँ" class="col-span-1 text-red-500 font-bold">✕</button>
+                <input placeholder="Header image URL — required only if the template has an IMAGE header (https://…)" value="${mEsc(t.headerImage || '')}" aria-label="हेडर इमेज URL" class="tpl-img col-span-12 px-2 py-1.5 border border-slate-300 rounded text-sm focus:outline-none">
                 <p class="tpl-preview-txt col-span-12 text-xs text-slate-500 -mt-1 whitespace-pre-wrap">${mEsc(t.preview || '')}</p>`;
             document.getElementById('euTemplates').appendChild(wrap);
         }
@@ -983,7 +984,8 @@
                     language: m.language || '',
                     category: m.category || '',
                     preview: m.preview || '',
-                    price: parseFloat(row.querySelector('.tpl-price').value) || 0
+                    price: parseFloat(row.querySelector('.tpl-price').value) || 0,
+                    headerImage: (row.querySelector('.tpl-img').value || '').trim()
                 };
             }).filter(Boolean);
             const contacts = (document.getElementById('euContacts').value || '').split('\n').map(line => {

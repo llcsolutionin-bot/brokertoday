@@ -814,7 +814,7 @@ html[data-theme="dark"] .shadow-lg,html[data-theme="dark"] .shadow-xl,html[data-
         if (!WSTATE.templateId) { msg.textContent = 'Go back and pick a template first.'; msg.className = 'text-sm font-semibold mt-3 text-red-600'; return; }
         const btn = document.getElementById('testSendBtn'); btn.disabled = true; msg.textContent = 'Sending test…'; msg.className = 'text-sm font-semibold mt-3 text-slate-500';
         try {
-            const r = await fetch(WH.testSend, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: getPhone(), token: getToken(), templateId: WSTATE.templateId, testNumber: num, params: paramsArray() }) });
+            const r = await fetch(WH.testSend, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: getPhone(), token: getToken(), templateId: WSTATE.templateId, testNumber: num, params: paramsArray(), headerImage: (currentTemplate() || {}).headerImage || '' }) });
             const data = await r.json().catch(() => ({}));
             if (r.ok && data.ok !== false) { msg.textContent = '✅ Test sent to ' + num + '. Check WhatsApp, then tick the box below.'; msg.className = 'text-sm font-semibold mt-3 text-green-600'; }
             else { msg.textContent = data.error || 'Test failed to send.'; msg.className = 'text-sm font-semibold mt-3 text-red-600'; }
@@ -838,7 +838,7 @@ html[data-theme="dark"] .shadow-lg,html[data-theme="dark"] .shadow-xl,html[data-
     }
     async function doSend() {
         const next = document.getElementById('wizNext'); next.disabled = true; next.textContent = 'Sending…';
-        const payload = { phone: getPhone(), token: getToken(), campaignName: fullName(), templateId: WSTATE.templateId, recipients: Array.from(WSTATE.recipients), params: paramsArray() };
+        const payload = { phone: getPhone(), token: getToken(), campaignName: fullName(), templateId: WSTATE.templateId, recipients: Array.from(WSTATE.recipients), params: paramsArray(), headerImage: (currentTemplate() || {}).headerImage || '' };
         try {
             const r = await fetch(WH.send, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
             const data = await r.json().catch(() => ({}));
