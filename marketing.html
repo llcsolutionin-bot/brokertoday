@@ -526,7 +526,14 @@ html[data-theme="dark"] .shadow-lg,html[data-theme="dark"] .shadow-xl,html[data-
     function showApp() { document.getElementById('loginGate').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); }
 
     // ============ ACCOUNT / DASHBOARD ============
-    async function loadAccount() {
+    // One account load at a time: Refresh clicks / login / after-send while a load is running reuse that request.
+    let ACCOUNT_LOADING = null;
+    function loadAccount() {
+        if (ACCOUNT_LOADING) return ACCOUNT_LOADING;
+        ACCOUNT_LOADING = loadAccountNow().finally(() => { ACCOUNT_LOADING = null; });
+        return ACCOUNT_LOADING;
+    }
+    async function loadAccountNow() {
         try {
             const r = await fetch(WH.account, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: getPhone(), token: getToken() }) });
             if (r.status === 401) { logout(); return; }

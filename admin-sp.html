@@ -846,14 +846,30 @@
             document.querySelectorAll('.mkt-pane').forEach(p => p.classList.toggle('hidden', p.dataset.tab !== tab));
         }
 
-        async function loadMarketing() {
+        // n8n answers 401 when the admin session token is missing or expired (checked against AdminSessions).
+        function mktSessionExpired(r) {
+            if (r.status !== 401) return false;
+            alert('Your admin session has expired. Please log in again.');
+            logout();
+            return true;
+        }
+
+        // One load at a time: a second click while loading reuses the same request.
+        let MKT_LOADING = null;
+        function loadMarketing() {
+            if (MKT_LOADING) return MKT_LOADING;
+            MKT_LOADING = loadMarketingNow().finally(() => { MKT_LOADING = null; });
+            return MKT_LOADING;
+        }
+        async function loadMarketingNow() {
             document.getElementById('mktUsers').innerHTML = '<div class="loader"></div>';
             try {
                 const r = await fetch(MKT.users, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adminKey: ADMIN_TOKEN }) });
+                if (mktSessionExpired(r)) return;
                 const d = await r.json().catch(() => ({}));
                 MKT_DATA = { users: d.users || [], onboardRequests: d.onboardRequests || [], campaigns: d.campaigns || [] };
             } catch (e) { MKT_DATA = { users: [], onboardRequests: [], campaigns: [] }; }
-            loadMetaTemplates();
+            if (!META_TEMPLATES.length) loadMetaTemplates();
             renderMktUsers(); renderMktOnboard(); renderMktBilling();
         }
 
@@ -861,6 +877,7 @@
         async function loadMetaTemplates() {
             try {
                 const r = await fetch(MKT.metaTemplates, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adminKey: ADMIN_TOKEN }) });
+                if (r.status === 401) return; // loadMarketing reports the expired session
                 const d = await r.json().catch(() => ({}));
                 META_TEMPLATES = Array.isArray(d.templates) ? d.templates : [];
             } catch (e) { META_TEMPLATES = []; }
@@ -934,6 +951,7 @@
         async function billAction(campaignId, action) {
             try {
                 const r = await fetch(MKT.billing, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adminKey: ADMIN_TOKEN, campaignId, action }) });
+                if (mktSessionExpired(r)) return;
                 const d = await r.json().catch(() => ({}));
                 if (r.ok && d.ok !== false) loadMarketing(); else alert(d.error || 'Action failed.');
             } catch (e) { alert('Network error.'); }
@@ -1021,6 +1039,7 @@
             const msg = document.getElementById('euMsg');
             try {
                 const r = await fetch(MKT.save, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (mktSessionExpired(r)) return;
                 const d = await r.json().catch(() => ({}));
                 if (r.ok && d.ok !== false) { msg.textContent = '✅ Saved.'; msg.className = 'text-center text-sm font-semibold text-green-600'; msg.classList.remove('hidden'); await loadMarketing(); setTimeout(closeUserEditor, 700); }
                 else { msg.textContent = d.error || 'Save failed.'; msg.className = 'text-center text-sm font-semibold text-red-600'; msg.classList.remove('hidden'); }
