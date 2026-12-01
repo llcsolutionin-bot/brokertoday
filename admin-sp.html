@@ -815,8 +815,9 @@
                 </div>
 
                 <div>
-                    <label class="text-sm font-bold text-slate-700 block mb-1">Contacts</label>
-                    <p class="text-xs text-slate-500 mb-1">Paste as <code>Name, 10-digit-number</code> per line (name optional).</p>
+                    <label class="text-sm font-bold text-slate-700 block mb-1">Add contacts</label>
+                    <p id="euContactInfo" class="text-xs font-semibold text-slate-600 mb-1"></p>
+                    <p class="text-xs text-slate-500 mb-1">Paste only new contacts as <code>Name, 10-digit-number</code> per line (name optional). Saved contacts stay as they are; numbers already saved are skipped.</p>
                     <textarea id="euContacts" rows="5" aria-label="संपर्क सूची" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="Amit, 9876500001&#10;9876500002"></textarea>
                 </div>
 
@@ -865,6 +866,9 @@
             } catch (e) { META_TEMPLATES = []; }
         }
 
+        // mkt-admin-users sends contactCount (unique saved numbers) instead of the full contact list.
+        const mktContactCount = u => Number(u && u.contactCount != null ? u.contactCount : ((u && u.contacts) || []).length) || 0;
+
         function renderMktUsers() {
             const c = document.getElementById('mktUsers');
             if (!MKT_DATA.users.length) { c.innerHTML = '<p class="text-slate-500 text-sm py-6 text-center">No users yet. Click “Add user”.</p>'; return; }
@@ -884,7 +888,7 @@
                     <div class="min-w-0">
                         <p class="font-bold text-slate-800 truncate">${mEsc(u.business || u.name || '+91 ' + u.phone)}</p>
                         <p class="text-xs text-slate-500">+91 ${mEsc(u.phone)} · ${mEsc(u.name || '')}</p>
-                        <p class="text-xs text-slate-500 mt-1">${(u.templates || []).length} template(s) · ${(u.contacts || []).length} contact(s)</p>
+                        <p class="text-xs text-slate-500 mt-1">${(u.templates || []).length} template(s) · ${mktContactCount(u).toLocaleString('en-IN')} contact(s)</p>
                         ${billing}
                     </div>
                     <button onclick="editUser(${i})" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-3 py-1.5 rounded-lg text-sm shrink-0">Edit</button>
@@ -973,7 +977,10 @@
             document.getElementById('euBusiness').value = u.business || '';
             (u.templates || []).forEach(addTplRow);
             if (!(u.templates || []).length) addTplRow();
-            document.getElementById('euContacts').value = (u.contacts || []).map(c => (c.name ? c.name + ', ' : '') + c.phone).join('\n');
+            // Saved contacts are not loaded into the box: the server only sends a count, and Save only adds new numbers.
+            document.getElementById('euContacts').value = '';
+            const saved = mktContactCount(u);
+            document.getElementById('euContactInfo').textContent = saved ? saved.toLocaleString('en-IN') + ' contact(s) already saved for this user.' : 'No contacts saved for this user yet.';
             document.getElementById('euMsg').classList.add('hidden');
             openEditor();
         }
