@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><title>Broker Today</title>
+<script>
+/* Loaded by ga.js in a hidden frame for service.html and marketing.html: counts one visit, sees nothing of the page. */
+(function () {
+    var n = location.hash.slice(1), ID = 'G-K0CZRBVHM7';
+    if (!/(^|\.)brokertoday\.in$/.test(location.hostname) || !/^(service|marketing)$/.test(n)) return;
+    history.replaceState(null, '', '/' + n + '.html');   // report the tool's own clean address
+    window.dataLayer = [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', ID, {
+        page_referrer: '',
+        page_title: n === 'service' ? 'Service Today' : 'Marketing',
+        event_callback: function () { window['ga-disable-' + ID] = true; }
+    });
+    var s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
+    document.head.appendChild(s);
+})();
+</script></head><body style="height:9000px"></body></html>
