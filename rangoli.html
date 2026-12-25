@@ -15,6 +15,15 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<!-- Google Analytics (सिर्फ लाइव साइट पर) -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+if (/(^|\.)brokertoday\.in$/.test(location.hostname)) {
+  const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-K0CZRBVHM7'; document.head.append(s);
+  gtag('js', new Date()); gtag('config', 'G-K0CZRBVHM7');
+}
+</script>
 <link rel="icon" type="image/svg+xml" href="brokertoday.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -196,6 +205,7 @@ footer a{color:#fff}
 
 <footer><div class="wrap">
   <p><a href="https://brokertoday.in/">Broker Today</a>, सिरोही. फोन <a href="tel:+919782048273">97820 48273</a></p>
+  <p style="margin-top:8px"><a href="privacy.html">Privacy Policy</a></p>
 </div></footer>
 
 <nav class="bar" aria-label="संपर्क">
@@ -308,6 +318,18 @@ $$('.mapbox').forEach(box => {
   b.onclick = () => set(!box.classList.contains('full'));
   addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('full')) set(false); });
 });
+
+/* गिनती: किस बटन और किस प्लॉट पर टैप हुआ */
+const plotNo = el => { const t = el && el.querySelector('b.t'), m = t && t.textContent.match(/^प्लॉट (\S+)/); return m ? m[1] : ''; };
+[[sat, 'satellite'], [plan, 'plan']].forEach(([m, where]) => m.on('popupopen', e => { const n = plotNo(e.popup.getElement()); if (n) gtag('event', 'plot_open', { plot_number: n, map: where, plot_status: soldSet.has(n) ? 'sold' : 'available' }); }));
+document.addEventListener('click', e => {
+  const a = e.target.closest('a, .views button'); if (!a) return;
+  if (a.dataset.v) return gtag('event', 'map_view', { view: a.dataset.v });
+  const u = a.href || '';
+  if (u.startsWith('tel:')) gtag('event', 'call_click');
+  else if (u.includes('wa.me/')) gtag('event', 'whatsapp_click', { plot_number: plotNo(a.closest('.leaflet-popup')) || 'general' });
+  else if (/maps\.app\.goo\.gl|google\.com\/maps/.test(u)) gtag('event', 'maps_click', { type: u.includes('/dir/') ? 'directions' : 'location' });
+}, true);
 
 /* photo viewer */
 const dlg = $('#dlg');
